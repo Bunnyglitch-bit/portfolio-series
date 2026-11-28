@@ -18,6 +18,7 @@ export default function FinalCTA({ onReplay }: { onReplay: () => void }) {
     { label: 'LinkedIn', href: profile.links.linkedin, cursor: 'link' },
     { label: 'GitHub', href: profile.links.github, cursor: 'link' },
     { label: 'Email', href: `mailto:${profile.email}`, cursor: 'link' },
+    { label: 'Phone', href: `tel:${profile.phone.replace(/\s/g, '')}`, cursor: 'link' },
   ];
 
   return (

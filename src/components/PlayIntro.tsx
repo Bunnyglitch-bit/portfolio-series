@@ -8,7 +8,7 @@ import { EASE } from './fx';
 const SLIDE_MS = 3600;
 
 /**
- * "▶ Play Intro": darken → zoom into the portrait → a full-screen highlight reel
+ * "▶ Play Intro": darken → zoom into the engineering artwork → a full-screen highlight reel
  * built only from resume facts → fade back to the portfolio.
  */
 export default function PlayIntro({ onClose }: { onClose: () => void }) {
@@ -92,21 +92,17 @@ export default function PlayIntro({ onClose }: { onClose: () => void }) {
       aria-modal="true"
       aria-label="Intro highlight reel"
     >
-      {/* Zoom into the portrait */}
+      {/* Zoom into the abstract engineering artwork */}
       <motion.div
-        className="absolute inset-0 flex items-end justify-center"
+        className="absolute inset-0 flex items-center justify-center"
         initial={{ scale: 1, opacity: 1 }}
         animate={phase === 'zoom' ? { scale: [1, 1.08, 2.6], opacity: [0.9, 1, 0] } : { opacity: 0.1, scale: 1.25, filter: 'blur(4px)' }}
         transition={{ duration: phase === 'zoom' ? 1.7 : 1.2, ease: [0.7, 0, 0.2, 1], times: phase === 'zoom' ? [0, 0.3, 1] : undefined }}
-        style={{ transformOrigin: '50% 30%' }}
+        style={{ transformOrigin: '50% 50%' }}
       >
-        <img
-          src={profile.portrait.src}
-          srcSet={profile.portrait.srcSet}
-          sizes="100vw"
-          alt=""
-          className="h-[88vh] w-auto max-w-none object-contain [mask-image:linear-gradient(to_bottom,black_60%,transparent)]"
-        />
+        <div className="flex aspect-square h-[min(72vh,720px)] items-center justify-center rounded-full border border-crimson-2/30 bg-[radial-gradient(circle,rgba(229,19,43,0.22),rgba(7,7,10,0)_68%)] shadow-[0_0_140px_rgba(229,19,43,0.24),inset_0_0_90px_rgba(229,19,43,0.16)]">
+          <span className="font-display text-[clamp(8rem,30vw,22rem)] leading-none text-bone/20">EEE</span>
+        </div>
       </motion.div>
       <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_45%,rgba(120,10,25,0.35),transparent_70%)]" />
 

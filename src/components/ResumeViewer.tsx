@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { achievements, certifications, education, experience, profile, projects, skillCategories } from '../data/portfolio';
+import { achievements, certifications, education, experience, leadership, profile, projects, skillCategories } from '../data/portfolio';
 import { EASE, Magnetic, SectionHeading } from './fx';
 
 /** THE FULL STORY — a designed resume preview plus view / download actions. */
@@ -22,7 +22,7 @@ export default function ResumeSection({ onView }: { onView: () => void }) {
         <div className="lg:sticky lg:top-28 lg:self-start">
           <p className="font-serif text-3xl italic leading-tight text-bone">Every episode, on one page.</p>
           <p className="mt-3 text-sm leading-relaxed text-mist">
-            Education, training, projects, achievements and {certifications.length} certifications — view it here or take a copy with you.
+            Education, internships, projects, leadership and {certifications.length} certifications — the resume preview is ready to read here.
           </p>
           <div className="mt-6 flex flex-col gap-3">
             <Magnetic className="w-full">
@@ -35,21 +35,14 @@ export default function ResumeSection({ onView }: { onView: () => void }) {
                 ▶ View Resume
               </button>
             </Magnetic>
-            <Magnetic className="w-full">
-              <a
-                href={profile.resumePdf}
-                download="Sushmita_Dasari_Resume.pdf"
-                data-cursor="link"
-                className="glass flex min-h-12 w-full items-center justify-center gap-2 rounded-md px-6 text-[15px] font-semibold text-bone transition hover:bg-white/15"
-              >
-                ⤓ Download Resume
-              </a>
-            </Magnetic>
+            <p className="glass flex min-h-12 items-center justify-center rounded-md px-4 text-center text-xs text-mist">
+              Resume PDF not uploaded yet · contact details are below
+            </p>
           </div>
           <dl className="mt-8 grid grid-cols-3 gap-px overflow-hidden rounded-xl bg-white/10 text-center">
             {[
-              { v: education[0].score.replace('CGPA ', ''), k: 'CGPA' },
-              { v: String(projects.length), k: 'Originals' },
+              { v: '7th', k: 'Semester' },
+              { v: String(projects.length), k: 'Projects' },
               { v: String(certifications.length), k: 'Certs' },
             ].map((s) => (
               <div key={s.k} className="bg-ink-2 px-2 py-4">
@@ -100,12 +93,20 @@ export function ResumeSheet() {
           <a href={`mailto:${profile.email}`} className="block hover:text-bone">
             {profile.email}
           </a>
+          <a href={`tel:${profile.phone.replace(/\s/g, '')}`} className="block hover:text-bone">
+            {profile.phone}
+          </a>
+          <span className="block">{profile.location}</span>
           <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className="hover:text-bone">
             LinkedIn ↗
           </a>
           {' · '}
           <a href={profile.links.github} target="_blank" rel="noreferrer" className="hover:text-bone">
             GitHub ↗
+          </a>
+          {' · '}
+          <a href={profile.links.portfolio} target="_blank" rel="noreferrer" className="hover:text-bone">
+            Portfolio source ↗
           </a>
         </div>
       </header>
@@ -121,20 +122,19 @@ export function ResumeSheet() {
                 </p>
                 <p className="text-xs text-smoke">{e.period}</p>
               </div>
-              <p className="text-xs text-mist">
-                {e.degree} · <span className="text-bone/80">{e.score}</span>
-              </p>
+              <p className="text-xs text-mist">{e.degree}</p>
+              {e.details && <p className="mt-1 text-xs leading-relaxed text-bone/70">{e.details}</p>}
             </div>
           ))}
 
-          <H>Work Experience</H>
+          <H>Internships & Industrial Training</H>
           {experience.map((x) => (
             <div key={x.company}>
               <div className="flex flex-wrap justify-between gap-x-3">
                 <p className="text-sm font-semibold text-bone">
                   {x.company} — {x.role}
                 </p>
-                <p className="text-xs text-smoke">{x.period}</p>
+                <p className="text-xs text-smoke">{[x.place, x.period].filter(Boolean).join(' · ')}</p>
               </div>
               <ul className="mt-2 space-y-1.5">
                 {x.points.map((p) => (
@@ -155,8 +155,19 @@ export function ResumeSheet() {
                 <p className="text-xs text-smoke">{p.year}</p>
               </div>
               <p className="text-xs text-mist">{p.stack.join(', ')}</p>
+              <p className="mt-1 text-xs leading-relaxed text-bone/70">{p.logline}</p>
             </div>
           ))}
+
+          <H>Leadership & Extracurricular</H>
+          <ul className="space-y-2">
+            {leadership.map((item) => (
+              <li key={`${item.role}-${item.organization}`} className="text-xs leading-relaxed text-mist">
+                <span className="font-semibold text-bone">{item.role}{item.organization ? ` — ${item.organization}` : ''}.</span>
+                {item.detail && ` ${item.detail}`}
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div>
@@ -184,10 +195,11 @@ export function ResumeSheet() {
 
           <H>Certifications</H>
           <p className="text-xs leading-relaxed text-mist">
-            {Array.from(new Set(certifications.map((c) => c.issuer)))
-              .map((iss) => `${iss}: ${certifications.filter((c) => c.issuer === iss).map((c) => c.name).join(', ')}`)
-              .join(' · ')}
+            {certifications.map((c) => `${c.name} — ${c.issuer}`).join(' · ')}
           </p>
+
+          <H>Languages</H>
+          <p className="text-xs leading-relaxed text-mist">{profile.languages.join(' · ')}</p>
         </div>
       </div>
     </article>

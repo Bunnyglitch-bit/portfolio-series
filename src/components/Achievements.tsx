@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { motion } from 'framer-motion';
-import { achievements, certifications } from '../data/portfolio';
+import { achievements, certifications, leadership } from '../data/portfolio';
 import { EASE, SectionHeading, Tilt } from './fx';
 import { RailButtons } from './Rail';
 
@@ -46,21 +46,23 @@ export default function Achievements() {
                 <h3 className="relative mt-6 font-display text-[2.1rem] leading-[0.92] tracking-wide text-bone">{a.title}</h3>
                 <p className="relative mt-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#d9b46a]">{a.org}</p>
                 <p className="relative mt-4 text-[13px] leading-relaxed text-bone/70">{a.detail}</p>
-                {a.link && (
-                  <a
-                    href={a.link}
-                    target="_blank"
-                    rel="noreferrer"
-                    data-cursor="link"
-                    className="relative mt-auto inline-flex min-h-10 items-center gap-1 pt-5 text-xs font-semibold tracking-wide text-bone underline decoration-[#d9b46a]/60 underline-offset-4 hover:decoration-[#d9b46a]"
-                  >
-                    View certificate ↗
-                  </a>
-                )}
               </article>
             </Tilt>
           </motion.div>
         ))}
+      </div>
+
+      <div className="gutter mt-16">
+        <h3 className="mb-5 font-sans text-lg font-semibold text-bone sm:text-2xl">Leadership & Community</h3>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {leadership.map((item) => (
+            <article key={`${item.role}-${item.organization}`} className="rounded-xl bg-ink-2 p-5 ring-1 ring-white/10">
+              <p className="text-sm font-semibold text-bone">{item.role}</p>
+              {item.organization && <p className="mt-1 text-xs text-crimson-2">{item.organization}</p>}
+              {item.detail && <p className="mt-3 text-xs leading-relaxed text-mist">{item.detail}</p>}
+            </article>
+          ))}
+        </div>
       </div>
 
       {/* certifications rail */}
@@ -74,13 +76,9 @@ export default function Achievements() {
         <div className="group/rail relative">
           <div ref={rail} className="rail gutter flex snap-x gap-3 overflow-x-auto py-5">
             {certifications.map((c, i) => (
-              <motion.a
+              <motion.div
                 key={c.name}
-                href={c.link}
-                target="_blank"
-                rel="noreferrer"
-                data-cursor="link"
-                className="group relative flex w-[230px] shrink-0 snap-start flex-col justify-between rounded-xl bg-ink-2 p-4 ring-1 ring-white/10 transition hover:-translate-y-1 hover:ring-white/30"
+                className="group relative flex w-[230px] shrink-0 snap-start flex-col justify-between rounded-xl bg-ink-2 p-4 ring-1 ring-white/10"
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -88,10 +86,10 @@ export default function Achievements() {
               >
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-bold uppercase tracking-[0.24em] text-crimson-2">{c.issuer}</span>
-                  <span className="text-sm text-smoke transition group-hover:text-bone">↗</span>
+                  <span className="text-sm text-smoke">•</span>
                 </div>
                 <p className="mt-6 text-sm font-medium leading-snug text-bone">{c.name}</p>
-              </motion.a>
+              </motion.div>
             ))}
           </div>
           <RailButtons rail={rail} />
