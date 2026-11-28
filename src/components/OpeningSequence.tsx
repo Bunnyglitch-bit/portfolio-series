@@ -80,16 +80,20 @@ export default function OpeningSequence({ onDone }: { onDone: () => void }) {
         )}
       </AnimatePresence>
 
-      {/* abstract engineering artwork */}
+      {/* portrait */}
       <motion.div
         className="absolute inset-x-0 bottom-0 z-0 mx-auto flex h-[68vh] max-w-[900px] items-center justify-center"
         initial={{ opacity: 0, scale: 1.12, filter: 'blur(18px) brightness(0.3)' }}
         animate={beat >= 4 ? { opacity: 1, scale: 1, filter: 'blur(0px) brightness(1)' } : {}}
         transition={{ duration: 1.6, ease: EASE }}
       >
-        <div className="flex aspect-square h-[min(58vh,560px)] items-center justify-center rounded-full border border-crimson-2/30 bg-[radial-gradient(circle,rgba(229,19,43,0.2),rgba(7,7,10,0)_68%)] shadow-[0_0_120px_rgba(229,19,43,0.2),inset_0_0_80px_rgba(229,19,43,0.15)]">
-          <span className="font-display text-[clamp(8rem,28vw,20rem)] leading-none text-bone/15">EEE</span>
-        </div>
+        <img
+          src={profile.portrait.src}
+          srcSet={profile.portrait.srcSet}
+          sizes="(max-width: 768px) 100vw, 900px"
+          alt={profile.portrait.alt}
+          className="h-full w-auto max-w-none object-contain object-bottom [mask-image:linear-gradient(to_bottom,black_72%,transparent_100%)]"
+        />
       </motion.div>
       <div aria-hidden className="absolute inset-0 z-[1] bg-[radial-gradient(70%_60%_at_50%_40%,transparent_30%,rgba(0,0,0,0.85)_100%)]" />
 

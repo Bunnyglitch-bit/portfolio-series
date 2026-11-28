@@ -4,6 +4,15 @@ import { mkdirSync } from 'node:fs';
 const OUT = 'public/assets';
 mkdirSync(OUT, { recursive: true });
 
+const source = 'public/assets/ml-shikhar-source.jpeg';
+for (const width of [420, 720, 1100]) {
+  await sharp(source)
+    .resize({ width, withoutEnlargement: true })
+    .webp({ quality: 88 })
+    .toFile(`${OUT}/ml-shikhar-${width}.webp`);
+}
+
+const portrait = await sharp(source).resize({ height: 600 }).png().toBuffer();
 const artwork = Buffer.from(`<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
@@ -21,5 +30,8 @@ const artwork = Buffer.from(`<svg width="1200" height="630" xmlns="http://www.w3
   <text x="92" y="548" font-family="Arial, sans-serif" font-size="18" fill="#6d6c75" letter-spacing="4">BENGALURU, INDIA</text>
 </svg>`);
 
-await sharp(artwork).jpeg({ quality: 88 }).toFile(`${OUT}/og-image.jpg`);
+await sharp(artwork)
+  .composite([{ input: portrait, gravity: 'southeast' }])
+  .jpeg({ quality: 88 })
+  .toFile(`${OUT}/og-image.jpg`);
 console.log('Social preview image built.');

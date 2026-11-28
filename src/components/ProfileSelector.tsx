@@ -8,8 +8,14 @@ export function ProfileAvatar({ id, size = 'lg' }: { id: ProfileId; size?: 'sm' 
   const box = size === 'lg' ? 'h-24 w-24 sm:h-32 sm:w-32 md:h-36 md:w-36 rounded-xl' : 'h-8 w-8 rounded-md';
   if (id === 'main') {
     return (
-      <span className={`relative flex items-center justify-center overflow-hidden font-display tracking-wide text-bone ${box}`} style={{ background: 'radial-gradient(circle at 50% 30%, #7a0f24, #1a0509)' }}>
-        ML
+      <span className={`relative block overflow-hidden ${box}`} style={{ background: 'radial-gradient(circle at 50% 30%, #7a0f24, #1a0509)' }}>
+        <img
+          src={profile.portrait.src}
+          srcSet={profile.portrait.srcSet}
+          sizes="(max-width: 640px) 32px, 144px"
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover object-[50%_18%]"
+        />
       </span>
     );
   }

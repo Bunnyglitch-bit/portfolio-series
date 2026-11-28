@@ -22,6 +22,11 @@ export const profile = {
   },
   interests: ['Electric Vehicles', 'Battery Management Systems', 'Autonomous Systems'],
   languages: ['English (Professional)', 'Hindi', 'Telugu', 'Kannada', 'Sanskrit'],
+  portrait: {
+    src: `${import.meta.env.BASE_URL}assets/ml-shikhar-720.webp`,
+    srcSet: `${import.meta.env.BASE_URL}assets/ml-shikhar-420.webp 420w, ${import.meta.env.BASE_URL}assets/ml-shikhar-720.webp 720w, ${import.meta.env.BASE_URL}assets/ml-shikhar-1100.webp 1100w`,
+    alt: 'Portrait of ML Shikhar',
+  },
 };
 
 export const education = [

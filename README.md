@@ -30,7 +30,9 @@ npm run preview
 
 ## Images and resume
 
-The project intentionally does not ship a personal portrait or resume PDF: the portrait and PDF in the original template belonged to someone else and have been removed. The image script builds a branded Open Graph preview graphic without requiring personal images. To add a personal photo later, provide your own image and update the abstract artwork in `src/components/Hero.tsx`, `src/components/About.tsx`, and `src/components/OpeningSequence.tsx`. A PDF resume can be added when available and linked from the resume UI.
+The personal portrait is stored as `public/assets/ml-shikhar-source.jpeg`. `npm run images` creates optimized 420px, 720px, and 1100px WebP variants plus the social preview in `public/assets/`. Replace the source image and rerun the script to update the portrait assets.
+
+A PDF resume can be added when available and linked from the resume UI.
 
 ## GitHub Pages deployment
 

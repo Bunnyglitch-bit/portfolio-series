@@ -25,9 +25,15 @@ export default function About() {
           <div className="relative flex aspect-[4/5] flex-col items-center justify-center overflow-hidden rounded-2xl ring-1 ring-white/10">
             <div className="absolute inset-0 bg-[radial-gradient(80%_60%_at_50%_30%,#5a0b1b,#14060a_60%,#07070a)]" />
             <div aria-hidden className="absolute inset-0 opacity-50 [background-image:repeating-linear-gradient(90deg,rgba(255,255,255,0.03)_0px,rgba(255,255,255,0.03)_1px,transparent_1px,transparent_28px)]" />
-            <div className="relative flex h-48 w-48 items-center justify-center rounded-full border border-crimson-2/40 shadow-[0_0_90px_rgba(229,19,43,0.22),inset_0_0_50px_rgba(229,19,43,0.12)] sm:h-60 sm:w-60">
-              <span className="font-display text-7xl tracking-wide text-bone sm:text-8xl">ML</span>
-            </div>
+            <img
+              src={profile.portrait.src}
+              srcSet={profile.portrait.srcSet}
+              sizes="(max-width: 1024px) 90vw, 40vw"
+              alt={profile.portrait.alt}
+              loading="lazy"
+              className="absolute inset-0 h-full w-full object-cover object-[50%_18%]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
             <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/90 to-transparent" />
             <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between">
               <div>

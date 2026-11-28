@@ -72,7 +72,7 @@ export default function Hero({ onPlay, onResume, profileId }: { onPlay: () => vo
         <span className="light-streak left-[55%] top-[44%] w-[30vw]" style={{ animationDelay: '5.2s' }} />
       </div>
 
-      {/* abstract engineering artwork; no template portrait is used */}
+      {/* portrait */}
       <motion.div
         className="absolute inset-x-0 top-12 z-[2] flex h-[64svh] items-end justify-center sm:h-[70svh] lg:bottom-0 lg:left-auto lg:right-[3vw] lg:top-20 lg:h-auto lg:w-[54vw] xl:right-[6vw] xl:w-[48vw]"
         style={{ y: imgY, scale: imgScale, opacity: fade }}
@@ -85,12 +85,13 @@ export default function Hero({ onPlay, onResume, profileId }: { onPlay: () => vo
           transition={{ duration: 1.6, ease: EASE, delay: 0.1 }}
         >
           <div aria-hidden className="absolute bottom-[5%] left-1/2 h-[82%] w-[82%] -translate-x-1/2 rounded-full border border-crimson-2/20 shadow-[0_0_120px_rgba(229,19,43,0.35),inset_0_0_80px_rgba(229,19,43,0.18)]" />
-          <div aria-hidden className="absolute bottom-[8%] left-1/2 h-[68%] w-[68%] -translate-x-1/2 rounded-full border border-white/10 bg-[radial-gradient(circle_at_50%_35%,rgba(255,61,90,0.18),rgba(7,7,10,0.15)_64%,transparent_65%)]" />
-          <div className="absolute bottom-[18%] left-1/2 flex h-[42%] w-[70%] -translate-x-1/2 flex-col items-center justify-center rounded-2xl border border-white/10 bg-black/25 text-center backdrop-blur-sm">
-            <span className="font-display text-[clamp(4rem,11vw,9rem)] leading-[0.8] tracking-wide text-bone/90">EEE</span>
-            <span className="mt-4 text-[10px] font-bold uppercase tracking-[0.4em] text-crimson-2 sm:text-xs">ELECTRIFYING IDEAS</span>
-            <span className="mt-2 text-[9px] uppercase tracking-[0.28em] text-mist sm:text-[10px]">BATTERY SYSTEMS · CONTROL · MOBILITY</span>
-          </div>
+          <img
+            src={profile.portrait.src}
+            srcSet={profile.portrait.srcSet}
+            sizes="(max-width: 1024px) 100vw, 54vw"
+            alt={profile.portrait.alt}
+            className="absolute bottom-0 left-1/2 h-[88%] w-[72%] -translate-x-1/2 rounded-t-[3rem] object-cover object-[50%_20%] shadow-[0_30px_60px_rgba(0,0,0,0.65)] [mask-image:linear-gradient(to_bottom,black_82%,transparent_100%)]"
+          />
 
           {/* floating UI chips */}
           {floating.map((f, i) => (
