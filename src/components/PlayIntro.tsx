@@ -105,7 +105,7 @@ export default function PlayIntro({ onClose }: { onClose: () => void }) {
           srcSet={profile.portrait.srcSet}
           sizes="100vw"
           alt=""
-          className="h-[88vh] w-auto max-w-none object-contain [mask-image:linear-gradient(to_bottom,black_62%,transparent)]"
+          className="h-[88vh] w-auto max-w-none object-contain"
         />
       </motion.div>
       <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_45%,rgba(120,10,25,0.35),transparent_70%)]" />

@@ -31,7 +31,7 @@ export default function About() {
               sizes="(max-width: 1024px) 90vw, 40vw"
               alt={profile.portrait.alt}
               loading="lazy"
-              className="absolute inset-0 h-full w-full object-cover object-[50%_18%]"
+              className="absolute inset-0 h-full w-full object-contain object-bottom p-4"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
             <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/90 to-transparent" />

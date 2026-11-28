@@ -30,7 +30,7 @@ npm run preview
 
 ## Images and resume
 
-The personal portrait is stored as `public/assets/ml-shikhar-source.jpeg`. `npm run images` creates optimized 420px, 720px, and 1100px WebP variants plus the social preview in `public/assets/`. Replace the source image and rerun the script to update the portrait assets.
+The personal portrait is stored as `public/assets/ml-shikhar-source.png`. `npm run images` creates optimized 420px, 720px, and 1100px WebP variants plus the social preview in `public/assets/`. Replace the source image and rerun the script to update the portrait assets.
 
 A PDF resume can be added when available and linked from the resume UI.
 

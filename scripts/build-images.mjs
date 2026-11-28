@@ -4,15 +4,58 @@ import { mkdirSync } from 'node:fs';
 const OUT = 'public/assets';
 mkdirSync(OUT, { recursive: true });
 
-const source = 'public/assets/ml-shikhar-source.jpeg';
+const source = 'public/assets/ml-shikhar-source.png';
+
+const metadata = await sharp(source).metadata();
+const width = metadata.width;
+const height = metadata.height;
+const { data, info } = await sharp(source).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+const visited = new Uint8Array(width * height);
+const queue = new Int32Array(width * height);
+let head = 0;
+let tail = 0;
+
+const addBackgroundPixel = (index) => {
+  if (visited[index]) return;
+  visited[index] = 1;
+  const r = data[index * 4];
+  const g = data[index * 4 + 1];
+  const b = data[index * 4 + 2];
+  const isNearWhite = Math.min(r, g, b) > 225 && Math.max(r, g, b) - Math.min(r, g, b) < 32;
+  if (isNearWhite && data[index * 4 + 3] > 0) queue[tail++] = index;
+};
+
+for (let x = 0; x < width; x++) {
+  addBackgroundPixel(x);
+  addBackgroundPixel((height - 1) * width + x);
+}
+for (let y = 0; y < height; y++) {
+  addBackgroundPixel(y * width);
+  addBackgroundPixel(y * width + width - 1);
+}
+
+while (head < tail) {
+  const index = queue[head++];
+  data[index * 4 + 3] = 0;
+  const x = index % width;
+  const y = Math.floor(index / width);
+  if (x > 0) addBackgroundPixel(index - 1);
+  if (x + 1 < width) addBackgroundPixel(index + 1);
+  if (y > 0) addBackgroundPixel(index - width);
+  if (y + 1 < height) addBackgroundPixel(index + width);
+}
+
+const cutout = await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } }).png().toBuffer();
+await sharp(cutout).toFile(`${OUT}/ml-shikhar-cutout.png`);
+
 for (const width of [420, 720, 1100]) {
-  await sharp(source)
+  await sharp(cutout)
     .resize({ width, withoutEnlargement: true })
     .webp({ quality: 88 })
     .toFile(`${OUT}/ml-shikhar-${width}.webp`);
 }
 
-const portrait = await sharp(source).resize({ height: 600 }).png().toBuffer();
+const portrait = await sharp(cutout).resize({ height: 600 }).png().toBuffer();
 const artwork = Buffer.from(`<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">

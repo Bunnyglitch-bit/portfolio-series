@@ -90,7 +90,7 @@ export default function Hero({ onPlay, onResume, profileId }: { onPlay: () => vo
             srcSet={profile.portrait.srcSet}
             sizes="(max-width: 1024px) 100vw, 54vw"
             alt={profile.portrait.alt}
-            className="absolute bottom-0 left-1/2 h-[88%] w-[72%] -translate-x-1/2 rounded-t-[3rem] object-cover object-[50%_20%] shadow-[0_30px_60px_rgba(0,0,0,0.65)] [mask-image:linear-gradient(to_bottom,black_82%,transparent_100%)]"
+            className="absolute bottom-0 left-1/2 h-[92%] w-[82%] -translate-x-1/2 object-contain object-bottom drop-shadow-[0_30px_45px_rgba(0,0,0,0.55)]"
           />
 
           {/* floating UI chips */}
