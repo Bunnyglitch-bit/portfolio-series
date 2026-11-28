@@ -1,95 +1,54 @@
-# SUSHMITA — THE SERIES
+# ML Shikhar — Portfolio
 
-A cinematic, streaming-inspired portfolio for **Sushmita Dasari**: Full-Stack Developer and B.Tech AI & ML student.
-Every section is an episode, every project is an Original, and the whole site plays like a series.
+Personal portfolio repository for **ML Shikhar**, a final-year Electrical & Electronics Engineering student at **Nitte Meenakshi Institute of Technology (NMIT)**, Bengaluru, focusing on AI-driven Battery Management Systems (BMS), EV power electronics, embedded systems, and applied AI[cite: 2, 3].
 
-> A personal portfolio with a fictional streaming-platform look. It is not affiliated with Netflix or any other streaming service and uses none of their logos.
+## About Me
 
-## Run it locally
+* **Role:** Electrical & Electronics Engineering | Final Year (7th Semester, B.Tech expected 2027)
+* **Location:** Bengaluru, India
+* **Focus Areas:** AI-based Battery Management Systems (SoC/SOH estimation), MATLAB/Simulink modeling, EV power electronics, embedded systems, and autonomous/IoT prototypes[cite: 2, 3]
+* **Goal:** Seeking a core engineering internship in the Electric Vehicle (EV) or Autonomous Systems sector
 
-Requires **Node.js 18+**.
+## Featured Projects
+
+### Advancement AI-Based BMS *(2026 – Present, Ongoing)*
+* **Concept:** Intelligent Battery Management System using machine learning for high-precision State of Charge (SoC) and State of Health (SoH) estimation in EV battery packs.
+* **Implementation:** 5-module architecture in **MATLAB/Simulink (R2023b/R2025a)** covering Data Processing, LSTM-based AI Prediction for SoC/SOH, Battery Monitoring, Stateflow Decision Control, and a live Dashboard analyzing voltage, current, and thermal transients[cite: 2].
+* **Status:** Core modules developed and under active integration and testing, targeting extended battery cycle life and optimized discharge cycles[cite: 2].
+
+### IoT-Based Autonomous Dry Mop *(Course Project)*
+* **Concept:** Autonomous indoor cleaning robot capable of independent pathfinding[cite: 2].
+* **Implementation:** Built on **Arduino Nano** with ultrasonic sensors for obstacle detection, a custom-fabricated acrylic chassis, and integrated gate-motor controls driving pathfinding logic[cite: 2].
+* **Outcome:** Functional prototype demonstrating reliable autonomous navigation and obstacle avoidance[cite: 2].
+
+## Experience & Training
+
+* **Emertxe** — Embedded Systems Internship (hands-on embedded systems design and development)[cite: 2]
+* **Shadow Fox** — AI/ML Internship (applied AI and machine learning on practical industry-oriented tasks)[cite: 2]
+* **CodeAlpha (under MSME)** — AI Virtual Internship (remote, project-based applied AI)[cite: 2]
+* **SSR Global Skills Park (SSR GSP), Bhopal** — Multi-Domain Skills Training (15 days across HVAC fundamentals, IoT systems, drone technology, fire safety systems, power & control systems, and electric motors)[cite: 2]
+
+## Technical Skills
+
+* **EV & Energy Systems:** AI-BMS Design, SoC/SOH Estimation, EV Powertrains, Power Electronics, Battery Chemistry, Power Systems Analysis[cite: 2]
+* **EEE Core:** Electrical Machines I & II, Analog & Digital Electronics, Circuit Analysis, Control Systems, Electromagnetic Fields[cite: 3]
+* **Software & Tools:** MATLAB, Simulink, Python (Scikit-learn, TensorFlow), SOLIDWORKS (CAD), 3D Printing, C Programming[cite: 3]
+* **Robotics & Emerging Tech:** Arduino-based Systems, UAV/Drone Technology, IoT Systems, LEGO Mindstorms Engineering[cite: 3]
+
+## Leadership, Certifications & Highlights
+
+* **Leadership & Community:** Vice Chair (IEEE PELS & IES Joint Student Branch Chapter, NMIT), Vice President (NMIT Toastmasters Club),
+* President (Q-bits Club, NMIT), and Content Creator & Digital Strategist[cite: 2]
+* **Certifications & Achievements:**
+  * Introduction to Artificial Intelligence (AI) — IBM (via Coursera)[cite: 2]
+  * Google Gemini CLI Learning Badge[cite: 2]
+  * Semiconductors, Electronic Devices & Circuits — Springboard[cite: 2]
+  * Analog & Digital Electronics — Infosys[cite: 2]
+  * NASA Space Settlement Design Program (2019) — Project selected for presentation at NASA Headquarters, Washington D.C.[cite: 2]
+  * Grade 6 Western Classical Piano — Trinity College London[cite: 2]
+
+## Running Locally
 
 ```bash
 npm install
 npm run dev
-```
-
-Open the URL Vite prints (usually http://localhost:5173).
-
-Production build:
-
-```bash
-npm run build
-npm run preview
-```
-
-The static site is written to `dist/` and can be deployed as-is to Vercel, Netlify, GitHub Pages or any static host.
-
-## Updating the content
-
-**All content lives in one file: [`src/data/portfolio.ts`](src/data/portfolio.ts).** It was generated from the resume, and every component reads from it.
-
-| To change… | Edit |
-| --- | --- |
-| Name, intro, email, LinkedIn, GitHub | `profile` |
-| A project, or a new one | `projects` (add an object; it appears in Originals, the overlay, the resume sheet and the counts) |
-| Achievements / certifications | `achievements`, `certifications` |
-| Skills and their "where it's used" notes | `skillCategories`, `skillEvidence` |
-| Seasons and episodes (My Journey) | `seasons` |
-| Top 10 row | `topPicks` |
-| ▶ Play Intro highlight reel | `introSlides` |
-| Profile order (Recruiter / Developer / Creative) | `viewerProfiles` |
-| Opening studio card text | `profile.originalLabel` |
-
-**Resume:** replace `public/assets/Sushmita_Dasari_Resume.pdf`.
-
-**Photo:** replace `pic1.jpeg` (high-res photo) and `pic.png` (background-removed cutout with the same framing), then run:
-
-```bash
-npm run images
-```
-
-This rebuilds the responsive WebP portraits and the social share image in `public/assets/`.
-
-## What's inside
-
-```
-src/
-  data/portfolio.ts        ← single source of truth (from the resume)
-  App.tsx                  ← stages: opening → profile select → home; overlays
-  components/
-    OpeningSequence        ← black → studio card → SUSHMITA → THE SERIES → portrait → ▶ PLAY
-    ProfileSelector        ← "Who's watching?" (changes section order only)
-    Navbar                 ← hide-on-scroll nav, profile switcher, mobile menu
-    Hero                   ← billboard: parallax portrait, particles, light streaks, floating chips
-    PlayIntro              ← ▶ Play Intro: zoom into portrait → highlight reel (pause, ← →, tap zones)
-    ContinueWatching       ← cards with real "watched" progress bars
-    About                  ← The Pilot
-    Seasons / EpisodeCard  ← My Journey as seasons and episodes
-    Originals / ProjectCard← pinned horizontal sequence on desktop, swipe rail on touch
-    ProjectModal           ← full-screen project overlay with a shared-element transition
-    TopPicks               ← Top 10-style row
-    Skills                 ← skill genres; each card shows where the skill appears
-    Achievements           ← award-poster cards + certification rail (links to credentials)
-    ResumeViewer/ResumeModal ← designed resume sheet, PDF viewer, download
-    FinalCTA               ← TO BE CONTINUED… + contact links
-    CustomCursor, fx.tsx   ← cursor states, magnetic buttons, 3D tilt, text reveals, particles
-  hooks/                   ← Lenis smooth scroll + scroll lock, media queries, watch progress
-scripts/build-images.mjs   ← portrait/share-image pipeline (sharp)
-```
-
-**Stack:** React 18, TypeScript, Vite 6, Tailwind CSS 4, Framer Motion 11, Lenis.
-
-## Accessibility and performance
-
-- `prefers-reduced-motion` is respected: smooth scroll, the custom cursor, tilt, particles, grain and the pinned horizontal scroll turn off, and the opening jumps straight to its final frame.
-- Hover effects only run on devices with a precise pointer. Touch devices get tap interactions and native swipe rails.
-- The custom cursor appears only with a mouse or trackpad.
-- Overlays close with Esc, and the highlight reel supports Space and the ← → keys.
-- Portraits are responsive WebP files (25–90 KB). Overlays are code-split, and particles pause when they're off screen.
-
-## Keyboard shortcuts
-
-- **Opening:** Enter or Esc skips it.
-- **Play Intro:** Space pauses, ← and → change slides, Esc closes.
-- **Project and resume overlays:** Esc closes.
