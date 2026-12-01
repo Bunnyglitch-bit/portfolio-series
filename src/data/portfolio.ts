@@ -197,9 +197,9 @@ export const leadership = [
     detail: '',
   },
   {
-    role: 'Marketing & Sponsorship Team Member',
-    organization: 'Q-bits Club, NMIT',
-    detail: 'Secures sponsorship and hardware resources for campus hackathons through corporate outreach and pitching, digital and on-ground marketing campaigns, and industry-team communication.',
+    role: 'President',
+    organization: 'QBITS-The Quantum Tech Club, NITTE',
+    detail: '',
   },
   {
     role: 'Content Creator & Digital Strategist',
@@ -460,7 +460,7 @@ export const introSlides: IntroSlide[] = [
   {
     kicker: 'Leadership',
     title: 'Engineering Community',
-    lines: ['Vice Chair — IEEE PELS & IES Joint Student Branch Chapter, NMIT', 'Vice President — NMIT Toastmasters Club', 'Marketing & Sponsorship — Q-bits Club, NMIT'],
+    lines: ['Vice Chair — IEEE PELS & IES Joint Student Branch Chapter, NMIT', 'Vice President — NMIT Toastmasters Club', 'President — QBITS-The Quantum Tech Club, NITTE'],
   },
   {
     kicker: 'Next step',
