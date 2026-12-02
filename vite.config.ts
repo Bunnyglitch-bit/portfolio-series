@@ -9,9 +9,16 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
     target: 'es2020',
+    chunkSizeWarningLimit: 700,
     rollupOptions: {
       output: {
-        manualChunks: { motion: ['framer-motion'], react: ['react', 'react-dom'] },
+        manualChunks: {
+          motion: ['framer-motion'],
+          three: ['three'],
+          'react-three': ['@react-three/fiber'],
+          'react-three-drei': ['@react-three/drei'],
+          gsap: ['gsap'],
+        },
       },
     },
   },

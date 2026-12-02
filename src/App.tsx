@@ -1,153 +1,256 @@
-import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
-import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
-import { viewerProfiles, type ProfileId, type Project, type SectionId } from './data/portfolio';
-import { SmoothScrollProvider, useSmoothScroll } from './hooks/smoothScroll';
-import CustomCursor from './components/CustomCursor';
-import OpeningSequence from './components/OpeningSequence';
-import ProfileSelector from './components/ProfileSelector';
-import Navbar from './components/Navbar';
-import Hero from './components/Hero';
-import ContinueWatching from './components/ContinueWatching';
-import Scene from './components/Scene';
-import About from './components/About';
-import Seasons from './components/Seasons';
-import Originals from './components/Originals';
-import TopPicks from './components/TopPicks';
-import Skills from './components/Skills';
-import Achievements from './components/Achievements';
-import ResumeSection from './components/ResumeViewer';
-import FinalCTA from './components/FinalCTA';
-import { EASE } from './components/fx';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import Lenis from 'lenis';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import DriveControls from './components/DriveControls';
+import JourneyIntro from './components/JourneyIntro';
+import PortfolioSections from './components/PortfolioSections';
+import SiteHeader from './components/SiteHeader';
+import { portfolioConfig } from './config/portfolioConfig';
+import type { CameraMode, DriveMode } from './scene/sceneTypes';
 
-// Overlays are only needed on demand — split them out of the first load.
-const PlayIntro = lazy(() => import('./components/PlayIntro'));
-const ProjectModal = lazy(() => import('./components/ProjectModal'));
-const ResumeModal = lazy(() => import('./components/ResumeModal'));
+gsap.registerPlugin(ScrollTrigger);
 
-type Stage = 'opening' | 'profiles' | 'home';
-
-const STORAGE_KEY = 'ml-shikhar-portfolio-profile';
-
-function readStoredProfile(): ProfileId | null {
-  try {
-    const v = sessionStorage.getItem(STORAGE_KEY);
-    return viewerProfiles.some((p) => p.id === v) ? (v as ProfileId) : null;
-  } catch {
-    return null;
-  }
-}
+const openingSceneDurations = [1500, 1350, 1500, 1300, 1550, 1750, 3200];
+const AutomotiveScene = lazy(() => import('./scene/AutomotiveScene'));
 
 export default function App() {
-  return (
-    <SmoothScrollProvider>
-      <Series />
-    </SmoothScrollProvider>
-  );
-}
-
-function Series() {
-  const stored = readStoredProfile();
-  const [stage, setStage] = useState<Stage>(stored ? 'home' : 'opening');
-  const [profileId, setProfileId] = useState<ProfileId>(stored ?? 'main');
-  const [playing, setPlaying] = useState(false);
-  const [project, setProject] = useState<Project | null>(null);
-  const [resumeOpen, setResumeOpen] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
-  const { scrollTo, lock, unlock } = useSmoothScroll();
-
-  const order = viewerProfiles.find((p) => p.id === profileId)!.order;
+  const lenisRef = useRef<Lenis | null>(null);
+  const [sequence, setSequence] = useState(0);
+  const [openingActive, setOpeningActive] = useState(true);
+  const [openingPaused, setOpeningPaused] = useState(false);
+  const [audioOn, setAudioOn] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [checkpoint, setCheckpoint] = useState(0);
+  const [reducedMotion, setReducedMotion] = useState(getReducedMotionPreference);
+  const [lowPower, setLowPower] = useState(getLowPowerPreference);
+  const [webglAvailable, setWebglAvailable] = useState(canUseWebGL);
+  const [cameraMode, setCameraMode] = useState<CameraMode>('garage');
+  const [driveMode, setDriveMode] = useState<DriveMode>('track');
+  const fallbackToCss = useCallback(() => setWebglAvailable(false), []);
 
   useEffect(() => {
-    if (stage === 'home') return;
-    lock();
-    return unlock;
-  }, [stage, lock, unlock]);
-
-  const pickProfile = useCallback(
-    (id: ProfileId) => {
-      setProfileId(id);
-      try {
-        sessionStorage.setItem(STORAGE_KEY, id);
-      } catch {
-        /* storage unavailable — profile simply won't persist */
-      }
-      if (stage !== 'home') {
-        window.scrollTo(0, 0);
-        setStage('home');
-      } else {
-        const p = viewerProfiles.find((v) => v.id === id)!;
-        setToast(`Now watching as ${p.name} — ${p.blurb.toLowerCase()}`);
-        scrollTo(0, { offset: 0 });
-      }
-    },
-    [stage, scrollTo],
-  );
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updateMotionPreference = () => setReducedMotion(motionPreference.matches);
+    updateMotionPreference();
+    motionPreference.addEventListener('change', updateMotionPreference);
+    setLowPower(getLowPowerPreference());
+    return () => motionPreference.removeEventListener('change', updateMotionPreference);
+  }, []);
 
   useEffect(() => {
-    if (!toast) return;
-    const t = window.setTimeout(() => setToast(null), 3200);
-    return () => clearTimeout(t);
-  }, [toast]);
+    if (!openingActive || openingPaused || sequence >= 6) return;
+    const timer = window.setTimeout(() => {
+      setSequence((current) => Math.min(current + 1, 6));
+    }, reducedMotion ? 450 : openingSceneDurations[sequence]);
+    return () => window.clearTimeout(timer);
+  }, [openingActive, openingPaused, reducedMotion, sequence]);
 
-  const closeIntro = useCallback(() => setPlaying(false), []);
-  const closeProject = useCallback(() => setProject(null), []);
-  const closeResume = useCallback(() => setResumeOpen(false), []);
+  useEffect(() => {
+    if (!openingActive || openingPaused || sequence < 6) return;
+    const timer = window.setTimeout(() => {
+      setOpeningActive(false);
+      setAudioOn(false);
+    }, reducedMotion ? 450 : openingSceneDurations[sequence]);
+    return () => window.clearTimeout(timer);
+  }, [openingActive, openingPaused, reducedMotion, sequence]);
 
-  const sections: Record<SectionId, ReactNode> = {
-    about: <About />,
-    journey: <Seasons />,
-    originals: <Originals onOpen={setProject} />,
-    picks: <TopPicks />,
-    skills: <Skills />,
-    moments: <Achievements />,
-    story: <ResumeSection onView={() => setResumeOpen(true)} />,
+  useEffect(() => {
+    if (reducedMotion || lowPower) return;
+    const lenis = new Lenis({ duration: 1.15, smoothWheel: true, syncTouch: false });
+    lenisRef.current = lenis;
+    const updateScroll = () => ScrollTrigger.update();
+    lenis.on('scroll', updateScroll);
+    const tick = (time: number) => lenis.raf(time * 1000);
+    gsap.ticker.add(tick);
+
+    const master = ScrollTrigger.create({
+      trigger: 'main',
+      start: 'top top',
+      end: 'bottom bottom',
+      onUpdate: (self) => setProgress(self.progress),
+    });
+    const checkpointTriggers = portfolioConfig.checkpoints.map((item, index) =>
+      ScrollTrigger.create({
+        trigger: `#${item.id}`,
+        start: 'top center',
+        end: 'bottom center',
+        onEnter: () => setCheckpoint(index),
+        onEnterBack: () => setCheckpoint(index),
+      }),
+    );
+    const endingTrigger = ScrollTrigger.create({
+      trigger: '#ending',
+      start: 'top center',
+      onEnter: () => setCheckpoint(5),
+      onEnterBack: () => setCheckpoint(5),
+    });
+    ScrollTrigger.refresh();
+
+    return () => {
+      master.kill();
+      endingTrigger.kill();
+      checkpointTriggers.forEach((trigger) => trigger.kill());
+      gsap.ticker.remove(tick);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, [lowPower, reducedMotion]);
+
+  useEffect(() => {
+    if (!reducedMotion && !lowPower) return;
+    const updateFromScroll = () => {
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(maxScroll > 0 ? window.scrollY / maxScroll : 0);
+      let active = 0;
+      portfolioConfig.checkpoints.forEach((item, index) => {
+        const target = document.getElementById(item.id);
+        if (target && target.getBoundingClientRect().top <= window.innerHeight * 0.5) active = index;
+      });
+      setCheckpoint(active);
+    };
+    window.addEventListener('scroll', updateFromScroll, { passive: true });
+    updateFromScroll();
+    return () => window.removeEventListener('scroll', updateFromScroll);
+  }, [lowPower, reducedMotion]);
+
+  const navigate = useCallback((id: string) => {
+    const target = document.getElementById(id);
+    if (!target) return;
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(target, { offset: -68, duration: reducedMotion ? 0 : 1.1 });
+    } else {
+      target.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'start' });
+    }
+  }, [reducedMotion]);
+
+  useEffect(() => {
+    const camera = portfolioConfig.checkpoints[checkpoint]?.camera;
+    if (isCameraMode(camera)) setCameraMode(camera);
+  }, [checkpoint]);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      const target = event.target;
+      if (target instanceof HTMLElement && (
+        target.isContentEditable ||
+        target.closest('input, textarea, select, button, a, [role="dialog"]')
+      )) return;
+      const direction = event.key === 'ArrowRight' || event.key === 'PageDown'
+        ? 1
+        : event.key === 'ArrowLeft' || event.key === 'PageUp'
+          ? -1
+          : 0;
+      if (!direction) return;
+      event.preventDefault();
+      const next = Math.max(0, Math.min(portfolioConfig.checkpoints.length - 1, checkpoint + direction));
+      navigate(portfolioConfig.checkpoints[next].id);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [checkpoint, navigate]);
+
+  const skipIntro = () => {
+    setSequence(6);
+    setOpeningActive(false);
+    setOpeningPaused(false);
+    setAudioOn(false);
   };
 
   return (
-    <LayoutGroup>
-      <div className="grain" aria-hidden />
-      <CustomCursor />
-
-      <AnimatePresence>
-        {stage === 'opening' && <OpeningSequence key="opening" onDone={() => setStage('profiles')} />}
-        {stage === 'profiles' && <ProfileSelector key="profiles" onPick={pickProfile} />}
-      </AnimatePresence>
-
-      {stage === 'home' && (
-        <motion.div initial={{ opacity: 0, scale: 1.03, filter: 'blur(10px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} transition={{ duration: 1, ease: EASE }}>
-          <Navbar order={order} profileId={profileId} onSwitch={pickProfile} />
-          <main>
-            <Hero key={`hero-${profileId}`} onPlay={() => setPlaying(true)} onResume={() => setResumeOpen(true)} profileId={profileId} />
-            <ContinueWatching order={order} />
-            {order.map((id) => (
-              <Scene key={id} id={id} className={id === 'originals' ? '!py-0 sm:!py-0' : ''}>
-                {sections[id]}
-              </Scene>
-            ))}
-            <FinalCTA onReplay={() => setStage('opening')} />
-          </main>
-        </motion.div>
+    <div
+      className={`app-shell${reducedMotion ? ' motion-reduced' : ''}${lowPower ? ' low-power' : ''}`}
+      data-drive-mode={driveMode}
+    >
+      {reducedMotion || lowPower || !webglAvailable ? (
+        <SceneFallback />
+      ) : (
+        <Suspense fallback={<SceneFallback />}>
+          <AutomotiveScene
+            progress={progress}
+            checkpoint={checkpoint}
+            sequence={openingActive ? sequence : 6}
+            cameraMode={cameraMode}
+            driveMode={driveMode}
+            paused={openingPaused}
+            reducedMotion={reducedMotion}
+            lowPower={lowPower}
+            webglAvailable={webglAvailable}
+            onWebGLFallback={fallbackToCss}
+          />
+        </Suspense>
       )}
-
-      <Suspense fallback={null}>
-        <AnimatePresence>{playing && <PlayIntro key="intro" onClose={closeIntro} />}</AnimatePresence>
-        <AnimatePresence>{project && <ProjectModal key="project" project={project} onClose={closeProject} onSwitch={setProject} />}</AnimatePresence>
-        <AnimatePresence>{resumeOpen && <ResumeModal key="resume" onClose={closeResume} />}</AnimatePresence>
-      </Suspense>
-
-      <AnimatePresence>
-        {toast && (
-          <motion.div
-            role="status"
-            className="glass fixed bottom-6 left-1/2 z-[150] w-[min(92vw,420px)] -translate-x-1/2 rounded-xl px-5 py-3 text-center text-sm text-bone"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 30 }}
-          >
-            {toast}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </LayoutGroup>
+      <div className="scene-vignette" aria-hidden="true" />
+      <div className="film-grain" aria-hidden="true" />
+      <SiteHeader activeCheckpoint={checkpoint} onNavigate={navigate} />
+      <DriveControls
+        cameraMode={cameraMode}
+        driveMode={driveMode}
+        webglAvailable={webglAvailable}
+        lowPower={lowPower}
+        reducedMotion={reducedMotion}
+        onCameraChange={setCameraMode}
+        onDriveModeChange={setDriveMode}
+      />
+      <JourneyIntro
+        sequence={sequence}
+        active={openingActive}
+        paused={openingPaused}
+        audioOn={audioOn}
+        onPause={() => setOpeningPaused((paused) => !paused)}
+        onSkip={skipIntro}
+        onAudioToggle={() => setAudioOn((enabled) => !enabled)}
+      />
+      <PortfolioSections onNavigate={navigate} />
+      <div className="scroll-progress" aria-hidden="true"><span style={{ transform: `scaleX(${progress})` }} /></div>
+    </div>
   );
+}
+
+function SceneFallback() {
+  return (
+    <div className="scene-fallback" aria-hidden="true">
+      <div className="fallback-road" />
+      <div className="fallback-car"><span /><i /><b /></div>
+      <div className="fallback-light" />
+    </div>
+  );
+}
+
+function isCameraMode(value: string | undefined): value is CameraMode {
+  return value === 'garage' ||
+    value === 'chase' ||
+    value === 'side' ||
+    value === 'front' ||
+    value === 'firstPerson' ||
+    value === 'aerial' ||
+    value === 'sunset';
+}
+
+function canUseWebGL() {
+  if (typeof document === 'undefined') return false;
+  const canvas = document.createElement('canvas');
+  try {
+    const context = canvas.getContext('webgl2') || canvas.getContext('webgl');
+    if (!context) return false;
+    context.getExtension('WEBGL_lose_context')?.loseContext();
+    return true;
+  } catch (error) {
+    console.error('Unable to initialize a WebGL capability check; using the CSS scene fallback.', error);
+    return false;
+  }
+}
+
+function getReducedMotionPreference() {
+  return typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function getLowPowerPreference() {
+  if (typeof navigator === 'undefined') return false;
+  const saveData = 'connection' in navigator && Boolean(
+    (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData,
+  );
+  return saveData || (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency < 4);
 }

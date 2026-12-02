@@ -10,10 +10,18 @@
     "images": "node scripts/build-images.mjs"
   },
   "dependencies": {
+    "@react-three/drei": "^9.122.0",
+    "@react-three/fiber": "^8.18.0",
+    "@react-three/postprocessing": "^2.19.1",
     "framer-motion": "11.18.2",
+    "gsap": "^3.14.2",
     "lenis": "1.1.20",
+    "lucide-react": "^0.468.0",
+    "postprocessing": "^6.37.8",
     "react": "18.3.1",
-    "react-dom": "18.3.1"
+    "react-dom": "18.3.1",
+    "three": "^0.172.0",
+    "three-stdlib": "^2.36.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.1.4",
